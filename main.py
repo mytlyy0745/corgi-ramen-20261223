@@ -6317,8 +6317,14 @@ def main() -> None:
     parent = os.path.dirname(out)
     if parent:
         os.makedirs(parent, exist_ok=True)
+    data = base64.b64decode(_PNG_B64)
+    # Sanity check: refuse to write anything that is not a PNG, so a
+    # corrupted embedded payload fails loudly instead of silently
+    # producing an invalid entry file.
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("embedded payload is not a PNG image")
     with open(out, "wb") as fh:
-        fh.write(base64.b64decode(_PNG_B64))
+        fh.write(data)
 
 
 if __name__ == "__main__":
