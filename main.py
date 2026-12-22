@@ -6323,8 +6323,12 @@ def main() -> None:
     # producing an invalid entry file.
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("embedded payload is not a PNG image")
-    with open(out, "wb") as fh:
+    # Write atomically via a temp file in the same directory, so a
+    # crash mid-write can never leave a truncated entry.png behind.
+    tmp = out + ".tmp"
+    with open(tmp, "wb") as fh:
         fh.write(data)
+    os.replace(tmp, out)
 
 
 if __name__ == "__main__":
